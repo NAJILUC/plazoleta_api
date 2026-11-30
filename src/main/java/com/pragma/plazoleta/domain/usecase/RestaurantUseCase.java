@@ -2,8 +2,11 @@ package com.pragma.plazoleta.domain.usecase;
 
 import com.pragma.plazoleta.domain.api.IRestaurantServicePort;
 import com.pragma.plazoleta.domain.exception.UserNotOwnerException;
+import com.pragma.plazoleta.domain.model.Dish;
 import com.pragma.plazoleta.domain.model.Restaurant;
 import com.pragma.plazoleta.domain.spi.IRestaurantPersistencePort;
+
+import java.util.List;
 
 public class RestaurantUseCase implements IRestaurantServicePort {
 
@@ -22,4 +25,22 @@ public class RestaurantUseCase implements IRestaurantServicePort {
         }
         return restaurantPersistencePort.saveRestaurant(restaurant);
     }
+
+    @Override
+    public Restaurant findRestaurantById(Long id) {
+        return restaurantPersistencePort.findRestaurantById(id);
+    }
+
+    @Override
+    public List<Restaurant> findAllRestaurants() {
+        return restaurantPersistencePort.findAllRestaurants();
+    }
+
+    @Override
+    public void validateRestaurantOwner(Long restaurantOwnerUserRid, Long userLoggedId) {
+        if (!restaurantOwnerUserRid.equals(userLoggedId)) {
+            throw new UserNotOwnerException("El usuario logueado no es el propietario del restaurante");
+        }
+    }
+
 }

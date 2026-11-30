@@ -1,27 +1,13 @@
 package com.pragma.plazoleta.infrastructure.configuration;
 
-import com.pragma.plazoleta.domain.api.IAuthServicePort;
-import com.pragma.plazoleta.domain.api.IRestaurantServicePort;
-import com.pragma.plazoleta.domain.api.IRoleServicePort;
-import com.pragma.plazoleta.domain.api.IUserServicePort;
-import com.pragma.plazoleta.domain.spi.IRestaurantPersistencePort;
-import com.pragma.plazoleta.domain.spi.IRolePersistencePort;
-import com.pragma.plazoleta.domain.spi.IUserPersistencePort;
+import com.pragma.plazoleta.domain.api.*;
+import com.pragma.plazoleta.domain.spi.*;
 import com.pragma.plazoleta.domain.spi.security.IPasswordEncoderPort;
 import com.pragma.plazoleta.domain.spi.security.ITokenProviderPort;
-import com.pragma.plazoleta.domain.usecase.AuthUseCase;
-import com.pragma.plazoleta.domain.usecase.RestaurantUseCase;
-import com.pragma.plazoleta.domain.usecase.RoleUseCase;
-import com.pragma.plazoleta.domain.usecase.UserUseCase;
-import com.pragma.plazoleta.infrastructure.output.jpa.adapter.RestaurantJpaAdapter;
-import com.pragma.plazoleta.infrastructure.output.jpa.adapter.RoleJpaAdapter;
-import com.pragma.plazoleta.infrastructure.output.jpa.adapter.UserJpaAdapter;
-import com.pragma.plazoleta.infrastructure.output.jpa.mapper.RestaurantEntityMapper;
-import com.pragma.plazoleta.infrastructure.output.jpa.mapper.RoleEntityMapper;
-import com.pragma.plazoleta.infrastructure.output.jpa.mapper.UserEntityMapper;
-import com.pragma.plazoleta.infrastructure.output.jpa.repository.IRestaurantRepository;
-import com.pragma.plazoleta.infrastructure.output.jpa.repository.IRoleRepository;
-import com.pragma.plazoleta.infrastructure.output.jpa.repository.IUserRepository;
+import com.pragma.plazoleta.domain.usecase.*;
+import com.pragma.plazoleta.infrastructure.output.jpa.adapter.*;
+import com.pragma.plazoleta.infrastructure.output.jpa.mapper.*;
+import com.pragma.plazoleta.infrastructure.output.jpa.repository.*;
 import com.pragma.plazoleta.infrastructure.security.BCryptPasswordEncoderAdapter;
 import com.pragma.plazoleta.infrastructure.security.JwtTokenProviderAdapter;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +26,10 @@ public class BeanConfiguration {
     private final JwtEncoder jwtEncoder;
     private final IRestaurantRepository restaurantRepository;
     private final RestaurantEntityMapper restaurantEntityMapper;
+    private final ICategoryRepository categoryRepository;
+    private final CategoryEntityMapper categoryEntityMapper;
+    private final IDishRepository dishRepository;
+    private final DishEntityMapper dishEntityMapper;
 
     @Bean
     public IUserPersistencePort userPersistencePort() {
@@ -88,5 +78,24 @@ public class BeanConfiguration {
         return new RestaurantUseCase(restaurantPersistencePort);
     }
 
+    @Bean
+    public ICategoryPersistencePort categoryPersistencePort() {
+        return new CategoryJpaAdapter(categoryRepository, categoryEntityMapper);
+    }
+
+    @Bean
+    public ICategoryServicePort categoryServicePort(ICategoryPersistencePort categoryPersistencePort) {
+        return new CategoryUseCase(categoryPersistencePort);
+    }
+
+    @Bean
+    public IDishPersistencePort dishPersistencePort() {
+        return new DishJpaAdapter(dishRepository, dishEntityMapper);
+    }
+
+    @Bean
+    public IDishServicePort dishServicePort(IDishPersistencePort dishPersistencePort) {
+        return new DishUseCase(dishPersistencePort);
+    }
 
 }

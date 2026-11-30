@@ -1,9 +1,9 @@
 package com.pragma.plazoleta.infrastructure.input.rest;
 
+import com.pragma.plazoleta.application.dto.request.CreateDishRequest;
 import com.pragma.plazoleta.application.dto.request.CreateRestaurantRequest;
-import com.pragma.plazoleta.application.dto.request.CreateUserRequest;
+import com.pragma.plazoleta.application.dto.response.DishResponse;
 import com.pragma.plazoleta.application.dto.response.RestaurantResponse;
-import com.pragma.plazoleta.application.dto.response.UserResponse;
 import com.pragma.plazoleta.application.dto.response.common.BasicResponse;
 import com.pragma.plazoleta.application.handler.IRestaurantHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,10 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Objects;
 
@@ -58,5 +55,36 @@ public class RestaurantRestController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(BasicResponse.of(restaurantResponse));
+    }
+    @PreAuthorize("hasRole('PROPIETARIO')")
+    @Operation(summary = "Create a dish")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Dish created",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = BasicResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid dish data",
+                    content = @Content
+            )
+    })
+    @PostMapping("/{restaurantId}")
+    public ResponseEntity<BasicResponse<DishResponse>> createDish(
+            @PathVariable Long restaurantId,
+            @Valid @RequestBody CreateDishRequest createDishRequest,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userLoggedId = Long.parseLong(Objects.requireNonNull(jwt.getClaimAsString("userId")));
+
+        DishResponse dishResponse = restaurantHandler.saveDish(createDishRequest, restaurantId, userLoggedId);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(BasicResponse.of(dishResponse));
     }
 }
